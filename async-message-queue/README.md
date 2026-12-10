@@ -35,7 +35,7 @@ curl -X POST "https://api.linqapp.com/v3/webhook-subscriptions" \
   -H "Authorization: Bearer YOUR_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "target_url": "https://your-server.com/webhooks/linq",
+    "target_url": "https://your-server.com/webhooks?version=2026-02-03",
     "subscribed_events": ["message.sent", "message.delivered", "message.failed", "message.received"]
   }'
 ```
