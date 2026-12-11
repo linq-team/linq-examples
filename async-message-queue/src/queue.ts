@@ -22,8 +22,19 @@ import {
   MessagePart,
   EnqueueOptions,
   WebhookEvent,
+  WebhookPayload,
   QueueEvents,
 } from './types';
+
+// Webhook version 2025-01-01 sends message_id / message.id and chat_id;
+// 2026-02-03 sends id and chat.id.
+function messageIdOf(data: WebhookPayload): string | undefined {
+  return data.message_id ?? data.message?.id ?? data.id;
+}
+
+function chatIdOf(data: WebhookPayload): string | undefined {
+  return data.chat_id ?? data.chat?.id;
+}
 
 export class MessageQueueService extends EventEmitter {
   private client: LinqClient;
@@ -174,7 +185,7 @@ export class MessageQueueService extends EventEmitter {
   }
 
   private async onMessageSuccess(event: WebhookEvent): Promise<void> {
-    const messageId = event.data.message_id || event.data.message?.id;
+    const messageId = messageIdOf(event.data);
     if (!messageId) return;
 
     const message = this.findMessageByExternalId(messageId);
@@ -209,7 +220,7 @@ export class MessageQueueService extends EventEmitter {
   }
 
   private async onMessageFailed(event: WebhookEvent): Promise<void> {
-    const messageId = event.data.message_id || event.data.message?.id;
+    const messageId = messageIdOf(event.data);
     if (!messageId) return;
 
     const message = this.findMessageByExternalId(messageId);
@@ -231,7 +242,8 @@ export class MessageQueueService extends EventEmitter {
   }
 
   private async onInboundMessage(event: WebhookEvent): Promise<void> {
-    const chatId = event.data.chat_id;
+    const chatId = chatIdOf(event.data);
+    if (!chatId) return;
     for (const [groupId, group] of this.groups) {
       if (group.chatId === chatId && !group.aborted) {
         this.abortGroup(groupId, 'inbound_message_received');

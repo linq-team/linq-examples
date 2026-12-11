@@ -65,10 +65,14 @@ export type WebhookEventType =
   | 'message.failed'
   | 'message.received';
 
-// Webhook payload - event type is in X-Webhook-Event header
+// Webhook payload - event type is in X-Webhook-Event header.
+// Covers both webhook versions: 2025-01-01 puts ids in chat_id / message_id /
+// message.id, 2026-02-03 (the default for new subscriptions) in id / chat.id.
 export interface WebhookPayload {
-  chat_id: string;
+  chat_id?: string;
   message_id?: string;
+  id?: string;
+  chat?: { id: string };
   message?: {
     id: string;
     parts: MessagePart[];
